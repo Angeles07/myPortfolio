@@ -105,6 +105,7 @@
 
   filterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
+      const preserveY = window.scrollY;
       const anchorTop = interestsSection
         ? interestsSection.getBoundingClientRect().top
         : 0;
@@ -122,7 +123,7 @@
       if (interestsSection) {
         const delta = interestsSection.getBoundingClientRect().top - anchorTop;
         if (Math.abs(delta) > 1) {
-          window.scrollBy({ top: delta, left: 0, behavior: "instant" });
+          window.scrollTo(0, preserveY + delta);
         }
       }
     });
