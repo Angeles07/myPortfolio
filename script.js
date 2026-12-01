@@ -105,11 +105,6 @@
 
   filterButtons.forEach((btn) => {
     btn.addEventListener("click", () => {
-      const preserveY = window.scrollY;
-      const anchorTop = interestsSection
-        ? interestsSection.getBoundingClientRect().top
-        : 0;
-
       filterButtons.forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
       const filter = btn.getAttribute("data-filter");
@@ -119,14 +114,6 @@
           filter === "all" || project.getAttribute("data-category") === filter;
         project.classList.toggle("hide", !match);
       });
-
-      if (interestsSection) {
-        const drift = interestsSection.getBoundingClientRect().top - anchorTop;
-        if (Math.abs(drift) > 1) {
-          // Browser may clamp scrollY when the page shortens; nudge back.
-          window.scrollTo(0, window.scrollY - drift);
-        }
-      }
     });
   });
 
