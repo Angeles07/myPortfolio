@@ -1,129 +1,185 @@
-const texts=["Software Developer","Graphic Designer","Programmer", "Data Analyst"]
-let count=0,index=0,currentText='',letter=''
+(() => {
+  const nav = document.querySelector(".navbar");
+  const navToggle = document.querySelector(".nav-toggle");
+  const navMenu = document.getElementById("nav-menu");
+  const navLinks = document.querySelectorAll(".nav-link");
+  const sections = document.querySelectorAll("main section[id]");
+  const progress = document.getElementById("scroll-progress");
+  const scrollTopBtn = document.getElementById("scrollTopBtn");
+  const yearEl = document.getElementById("year");
+  const revealEls = document.querySelectorAll(".reveal");
+  const filterButtons = document.querySelectorAll(".filter-btn");
+  const projects = document.querySelectorAll(".project-item");
+  const contactForm = document.querySelector(".contact-form");
+  const formStatus = document.querySelector(".form-status");
 
-function type(){
-if(count===texts.length){count=0}
-currentText=texts[count]
-letter=currentText.slice(0,++index)
-document.getElementById('typing').textContent=letter
-
-if(letter.length===currentText.length){
-count++
-index=0
-setTimeout(type,1000)
-}else{
-setTimeout(type,100)
-}
-}
-type()
-
-
-window.addEventListener('load',()=>{
-document.querySelectorAll('.fade').forEach(el=>{
-if(el.getBoundingClientRect().top < window.innerHeight){
-el.classList.add('show')
-}
-})
-
-let navLinks = document.querySelectorAll('.nav-link')
-  navLinks.forEach(link=>link.classList.remove('active'))
-
-  let homeLink = document.querySelector('.nav-link[href="#home"]')
-  if(homeLink) homeLink.classList.add('active')
-
-})
-
-
-window.addEventListener('scroll',()=>{
-let scrollY = window.scrollY
-
-document.querySelectorAll('.fade').forEach(el=>{
-if(el.getBoundingClientRect().top < window.innerHeight - 100){
-el.classList.add('show')
-}
-})
-
-document.querySelectorAll('.progress-bar').forEach(bar=>{
-if(bar.getBoundingClientRect().top < window.innerHeight - 50){
-bar.style.width = bar.dataset.width
-}
-})
-
-
-let sections=document.querySelectorAll('section')
-let navLinks=document.querySelectorAll('.nav-link')
-
-
-sections.forEach(sec=>{
-let offset=sec.offsetTop-150
-let height=sec.offsetHeight
-let id=sec.id
-
-if(scrollY >= offset && scrollY < offset + height){
-navLinks.forEach(link=>link.classList.remove('active'))
-let activeLink = document.querySelector('.nav-link[href=\"#'+id+'\"]')
-if(activeLink) activeLink.classList.add('active')
-}
-})
-
-
-document.querySelectorAll('.parallax').forEach(el=>{
-let speed = 0.03
-el.style.transform = "translateY(" + (scrollY * speed) + "px)"
-})
-document.body.classList.add('scrolling')
-clearTimeout(window.scrollTimer)
-
-window.scrollTimer = setTimeout(()=>{
-document.body.classList.remove('scrolling')
-},200)
-
-const nav = document.querySelector('.navbar')
-if(scrollY > 50){
-nav.classList.add('scrolled')
-}else{
-nav.classList.remove('scrolled')
-}
-
-})
-const filterButtons=document.querySelectorAll('.filter-btn')
-const projects=document.querySelectorAll('.project-item')
-
-filterButtons.forEach(btn=>{
-btn.addEventListener('click',()=>{
-
-filterButtons.forEach(b=>b.classList.remove('active'))
-btn.classList.add('active')
-
-let filter=btn.getAttribute('data-filter')
-
-projects.forEach(project=>{
-if(filter==='all' || project.getAttribute('data-category')===filter){
-project.classList.remove('hide')
-}else{
-project.classList.add('hide')
-}
-})
-
-})
-})
-/*scroll top*/
-// Scroll-to-top button
-const scrollTopBtn = document.getElementById("scrollTopBtn");
-
-// Show/hide button
-window.addEventListener("scroll", () => {
-  if (window.scrollY > 300) {
-    scrollTopBtn.classList.add("show");
-  } else {
-    scrollTopBtn.classList.remove("show");
+  if (yearEl) {
+    yearEl.textContent = String(new Date().getFullYear());
   }
-});
 
-// Smooth scroll to top
-scrollTopBtn.addEventListener("click", () => {
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
+  const closeMobileNav = () => {
+    if (!navMenu || !navToggle) return;
+    navMenu.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
+  };
+
+  if (navToggle && navMenu) {
+    navToggle.addEventListener("click", () => {
+      const open = navMenu.classList.toggle("open");
+      navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+  }
+
+  navLinks.forEach((link) => {
+    link.addEventListener("click", () => closeMobileNav());
   });
-});
+
+  const updateActiveLink = () => {
+    const marker = window.scrollY + 160;
+    const nearBottom =
+      window.innerHeight + window.scrollY >=
+      document.documentElement.scrollHeight - 8;
+    let currentId = "home";
+
+    if (nearBottom && sections.length) {
+      currentId = sections[sections.length - 1].id;
+    } else {
+      sections.forEach((section) => {
+        if (section.offsetTop <= marker) {
+          currentId = section.id;
+        }
+      });
+    }
+
+    navLinks.forEach((link) => {
+      const isActive = link.getAttribute("href") === `#${currentId}`;
+      link.classList.toggle("active", isActive);
+    });
+  };
+
+  const updateProgress = () => {
+    if (!progress) return;
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const value = max > 0 ? (window.scrollY / max) * 100 : 0;
+    progress.style.width = `${value}%`;
+  };
+
+  const updateScrollTop = () => {
+    if (!scrollTopBtn) return;
+    scrollTopBtn.classList.toggle("show", window.scrollY > 300);
+  };
+
+  const updateNavShadow = () => {
+    if (!nav) return;
+    nav.classList.toggle("scrolled", window.scrollY > 40);
+  };
+
+  const revealOnScroll = () => {
+    revealEls.forEach((el) => {
+      if (el.getBoundingClientRect().top < window.innerHeight - 80) {
+        el.classList.add("show");
+      }
+    });
+  };
+
+  const onScroll = () => {
+    updateActiveLink();
+    updateProgress();
+    updateScrollTop();
+    updateNavShadow();
+    revealOnScroll();
+  };
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("load", onScroll);
+  onScroll();
+
+  if (scrollTopBtn) {
+    scrollTopBtn.addEventListener("click", () => {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+  }
+
+  const interestsSection = document.getElementById("interests");
+
+  filterButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      filterButtons.forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      const filter = btn.getAttribute("data-filter");
+
+      projects.forEach((project) => {
+        const match =
+          filter === "all" || project.getAttribute("data-category") === filter;
+        project.classList.toggle("hide", !match);
+      });
+    });
+  });
+
+  const isValidEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
+
+  if (contactForm) {
+    contactForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+
+      const firstName = contactForm.querySelector('[name="first_name"]');
+      const lastName = contactForm.querySelector('[name="last_name"]');
+      const email = contactForm.querySelector('[name="email"]');
+      const message = contactForm.querySelector('[name="message"]');
+      const fields = [firstName, lastName, email, message];
+
+      fields.forEach((field) => field.classList.remove("is-invalid"));
+
+      let valid = true;
+      fields.forEach((field) => {
+        if (!field.value.trim()) {
+          field.classList.add("is-invalid");
+          valid = false;
+        }
+      });
+
+      if (email && email.value.trim() && !isValidEmail(email.value.trim())) {
+        email.classList.add("is-invalid");
+        valid = false;
+      }
+
+      if (!valid) {
+        if (formStatus) {
+          formStatus.textContent = "Please fill in all fields with a valid email.";
+          formStatus.className = "form-status error";
+        }
+        return;
+      }
+
+      if (formStatus) {
+        formStatus.textContent = "Sending…";
+        formStatus.className = "form-status";
+      }
+
+      try {
+        const response = await fetch(contactForm.action, {
+          method: "POST",
+          body: new FormData(contactForm),
+          headers: { Accept: "application/json" },
+        });
+
+        if (!response.ok) {
+          throw new Error("Request failed");
+        }
+
+        contactForm.reset();
+        if (formStatus) {
+          formStatus.textContent = "Message sent. Thank you!";
+          formStatus.className = "form-status success";
+        }
+      } catch (error) {
+        if (formStatus) {
+          formStatus.textContent =
+            "Unable to send right now. Please email angelesmuntasir@gmail.com.";
+          formStatus.className = "form-status error";
+        }
+      }
+    });
+  }
+})();
