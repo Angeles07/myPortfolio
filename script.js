@@ -121,9 +121,10 @@
       });
 
       if (interestsSection) {
-        const delta = interestsSection.getBoundingClientRect().top - anchorTop;
-        if (Math.abs(delta) > 1) {
-          window.scrollTo(0, preserveY + delta);
+        const drift = interestsSection.getBoundingClientRect().top - anchorTop;
+        if (Math.abs(drift) > 1) {
+          // Browser may clamp scrollY when the page shortens; nudge back.
+          window.scrollTo(0, window.scrollY - drift);
         }
       }
     });
