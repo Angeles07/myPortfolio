@@ -365,6 +365,7 @@ textarea {
   margin: 0 0 1.75rem;
   max-width: 38rem;
   font-size: 1.05rem;
+  font-style: Bold;
   color: var(--ink-muted);
   animation: riseIn 1s ease 0.18s both;
 }
@@ -396,6 +397,7 @@ textarea {
 }
 
 .about-copy p {
+  font-style: Bold;
   margin: 0 0 1rem;
   font-size: 1.02rem;
   color: var(--ink-soft);
